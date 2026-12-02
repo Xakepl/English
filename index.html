@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocabulary Trainer — Unit 2 и Unit 4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Carlito:wght@400;700&display=swap">
+<style>
+:root{--choc:#4A342A;--beige:#F3ECDD;--khaki:#8A7A55;--rose:#D9A7A0;--rose-l:#F4DEDA;--ok:#5E7F4F;--ok-l:#E3EDD9;--bad:#A9473E;--bad-l:#F6DCD8;--card:#FFFDF8;--line:#E2D6BF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--beige);color:var(--choc);font-family:Carlito,Calibri,"Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.45}
+h1,h2,h3,.serif{font-family:Lora,Georgia,"Times New Roman",serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+header h1{font-size:1.45rem;margin:0 0 2px}
+header p{margin:0;color:var(--khaki);font-size:.95rem}
+.progress{margin:14px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px;display:flex}
+.bar span{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--khaki);margin-top:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--khaki);background:transparent;color:var(--choc);border-radius:20px;padding:5px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.chip.group{font-weight:bold}
+.chip.on{background:var(--choc);color:var(--beige);border-color:var(--choc)}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0 18px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font:inherit;color:var(--choc);cursor:pointer}
+.mode b{display:block;font-family:Lora,Georgia,serif;font-size:1rem}
+.mode small{color:var(--khaki);font-size:.8rem}
+.mode.on{border-color:var(--choc);box-shadow:0 0 0 2px var(--choc) inset}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:260px}
+.meta{display:flex;justify-content:space-between;font-size:.82rem;color:var(--khaki);margin-bottom:10px;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--khaki);border-radius:20px;overflow:hidden;margin-bottom:12px}
+.seg button{border:none;background:transparent;color:var(--choc);font:inherit;font-size:.85rem;padding:5px 13px;cursor:pointer}
+.seg button.on{background:var(--choc);color:var(--beige)}
+.flip{perspective:1200px;cursor:pointer;margin-bottom:14px}
+.flip-in{position:relative;transition:transform .5s;transform-style:preserve-3d;min-height:260px}
+.flip.turned .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:auto}
+.front{background:var(--choc);color:var(--beige)}
+.back{background:#fff;border:2px solid var(--choc);transform:rotateY(180deg)}
+.term{font-family:Lora,Georgia,serif;font-size:1.9rem;line-height:1.2}
+.term.ruq{font-size:1.45rem}
+.back .term{color:var(--choc)}
+.ru{font-family:Lora,Georgia,serif;font-size:1.45rem;line-height:1.3;color:var(--bad)}
+.tr{margin-top:8px;font-size:1.05rem;color:var(--khaki);letter-spacing:.01em}
+.front .tr{color:var(--rose)}
+.hint{margin-top:14px;font-size:.85rem;opacity:.7}
+.spk{margin-top:10px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:20px;padding:3px 12px;font:inherit;font-size:.9rem;cursor:pointer;opacity:.85}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;border:none;border-radius:12px;padding:12px;font:inherit;font-weight:bold;cursor:pointer}
+.b-ok{background:var(--ok);color:#fff}.b-bad{background:var(--bad);color:#fff}
+.b-main{background:var(--choc);color:var(--beige)}.b-soft{background:var(--line);color:var(--choc)}
+.btn:disabled{opacity:.5;cursor:default}
+.q{font-family:Lora,Georgia,serif;font-size:1.1rem;margin:0 0 14px}
+.qbox{text-align:center;margin:4px 0 16px}
+.qbox .term{font-size:1.7rem}
+.qbox .ru{font-size:1.4rem}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;color:var(--choc);cursor:pointer}
+.opt.ok{background:var(--ok-l);border-color:var(--ok)}
+.opt.bad{background:var(--bad-l);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+input[type=text]{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--khaki);border-radius:12px;background:#fff;color:var(--choc)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:.95rem}
+.fb.ok{background:var(--ok-l)}.fb.bad{background:var(--bad-l)}
+.row{display:flex;gap:8px;margin-top:10px}
+.exam-item{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.exam-item:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.exam-item .ru{font-size:1.15rem;margin-bottom:6px;display:block}
+.score{font-family:Lora,Georgia,serif;font-size:1.3rem}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pairs>div{display:grid;gap:8px;align-content:start}
+.pbtn{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:.95rem;color:var(--choc);cursor:pointer;min-height:48px;text-align:left}
+.pbtn.sel{border-color:var(--choc);box-shadow:0 0 0 2px var(--choc) inset}
+.pbtn.ok{background:var(--ok-l);border-color:var(--ok);opacity:.75}
+.pbtn.bad{background:var(--bad-l);border-color:var(--bad)}
+.list-sec h3{margin:16px 0 6px;font-size:1rem;color:var(--khaki)}
+.li{padding:8px 0;border-bottom:1px solid var(--line)}
+.li b{font-family:Lora,Georgia,serif}
+.li .tr{margin:0;display:inline;font-size:.92rem}
+.box-badge{float:right;font-size:.75rem;color:var(--khaki)}
+.done{text-align:center;padding:24px 10px}
+.small{font-size:.85rem;color:var(--khaki)}
+.reset{background:none;border:none;color:var(--khaki);text-decoration:underline;font:inherit;font-size:.82rem;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.flip-in{transition:none}}
+@media(max-width:480px){.term{font-size:1.55rem}.flip-in{min-height:300px}
+ .modes{grid-template-columns:repeat(2,1fr);gap:6px}.mode{padding:8px 10px}.mode small{display:none}.mode b{font-size:.92rem}
+ .chip{font-size:.8rem;padding:4px 9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Vocabulary Trainer</h1>
+  <p>Unit 2 · Higher Education in Russia and Abroad &nbsp;|&nbsp; Unit 4 · Technology, Science and Innovation</p>
+</header>
+
+<div class="progress">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <b id="pText">Прогресс</b>
+    <button class="reset" id="resetBtn">сбросить прогресс</button>
+  </div>
+  <div class="bar" id="pBar"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--ok)"></i>выучено</span>
+    <span><i class="dot" style="background:var(--khaki)"></i>в процессе</span>
+    <span><i class="dot" style="background:var(--rose)"></i>трудные</span>
+    <span><i class="dot" style="background:var(--line)"></i>ещё не видели</span>
+  </div>
+</div>
+
+<div class="chips" id="chips"></div>
+<div class="modes" id="modes"></div>
+<div class="panel" id="panel"></div>
+</div>
+
+<script>
+const SECTIONS=["Unit 2: Verbs","Unit 2: Adjectives","Unit 2: Nouns","Unit 2: Degrees","Unit 4: Verbs","Unit 4: Adjectives","Unit 4: Nouns"];
+const GROUPS=[["Все слова",[0,1,2,3,4,5,6]],["Unit 2",[0,1,2,3]],["Unit 4",[4,5,6]]];
+const T=[];let _id=0;
+// D(section, english, transcription, russian, [accepted alternatives for typing])
+function D(s,en,tr,ru,a){T.push({id:_id++,s:s,en:en,tr:tr,ru:ru,a:a||[]})}
+
+// ===== UNIT 2 · Verbs =====
+D(0,"to attend / miss (lectures)","[tə əˈtend] / [mɪs]","посещать / пропускать (лекции)",["attend lectures","miss lectures","attend","miss"]);
+D(0,"to award (a degree)","[tə əˈwɔːd]","присуждать (степень)",["award"]);
+D(0,"to complete","[tə kəmˈpliːt]","заполнять (бланк); завершать (обучение)",["complete an application form","fill in","fill in an application form"]);
+D(0,"to conduct research","[tə kənˈdʌkt rɪˈsɜːtʃ]","проводить исследования");
+D(0,"to defend / submit a thesis","[tə dɪˈfend / səbˈmɪt ə ˈθiːsɪs]","защитить / представить диссертацию",["defend a thesis","submit a thesis"]);
+D(0,"to enrol (US enroll)","[tə ɪnˈrəʊl]","записаться (на курс); поступать (в колледж, университет); зачислять",["enroll"]);
+D(0,"to enter (a university)","[tə ˈentə]","поступать в университет",["enter"]);
+D(0,"to graduate (from a university)","[tə ˈɡrædʒuət]","окончить учебное заведение, получить диплом",["graduate","graduate from"]);
+D(0,"to meet the needs / demands","[tə miːt]","удовлетворять / соответствовать требованиям, потребностям / запросам",["meet the needs","meet the demands","meet needs","meet demands"]);
+D(0,"to provide","[tə prəˈvaɪd]","предоставлять");
+D(0,"to rent (accommodation / an apartment)","[tə rent]","арендовать, снимать (жильё / квартиру)",["rent","rent accommodation","rent an apartment"]);
+D(0,"to pass (an exam)","[tə pɑːs]","сдать (экзамен)",["pass"]);
+D(0,"to fail (an exam)","[tə feɪl]","провалить (экзамен)",["fail"]);
+D(0,"to retake (an exam)","[tə ˌriːˈteɪk]","пересдать (экзамен)",["retake"]);
+
+// ===== UNIT 2 · Adjectives =====
+D(1,"compulsory (course / subject)","[kəmˈpʌlsərɪ]","обязательный (курс / предмет)");
+D(1,"core (subjects / curriculum)","[kɔː]","основной (основные, базовые предметы / основная учебная программа)",["core","core subjects","core curriculum"]);
+D(1,"elective (course / subject)","[ɪˈlektɪv]","факультативный (курс / предмет), по выбору");
+D(1,"competitive (admission)","[kəmˈpetɪtɪv]","(поступление) на конкурсной основе",["competitive"]);
+
+// ===== UNIT 2 · Nouns =====
+D(2,"academic performance","[ˌækəˈdemɪk pəˈfɔːməns]","успеваемость");
+D(2,"admission","[ədˈmɪʃən]","поступление, приём");
+D(2,"applicant","[ˈæplɪkənt]","абитуриент");
+D(2,"applied science","[əˈplaɪd saɪəns]","прикладная наука");
+D(2,"apprenticeship","[əˈprentɪʃɪp]","ученичество, стажировка");
+D(2,"conversion course","[kənˈvɜːʃən kɔːs]","курс переподготовки");
+D(2,"curriculum","[kəˈrɪkjələm]","учебная программа");
+D(2,"degree paper","[dɪˈɡriː ˈpeɪpə]","дипломная, выпускная работа");
+D(2,"dormitory (informal dorm)","[ˈdɔːmətri]","студенческое общежитие",["dorm"]);
+D(2,"e-learning (or correspondence course)","[ˈiː ˌlɜːnɪŋ] / [kɒrəˈspɒndəns ˌkɔːs]","дистанционная форма обучения",["e-learning","elearning","correspondence course"]);
+D(2,"Further Education (FE) college (vocational college)","","колледж профессионального образования",["FE college","further education college","vocational college"]);
+D(2,"final exams (informal finals)","[ˈfaɪn(ə)l ɪɡˈzæmz]","выпускные, итоговые экзамены",["finals","final exams"]);
+D(2,"graduate","[ˈɡrædʒuət]","выпускник");
+D(2,"groupmate","[ˈɡruːpmeɪt]","одногруппник");
+D(2,"hands-on / practical experience","[ˌhændz ˈɒn / ˈpræktɪkl ɪkˈspɪəriəns]","практический опыт",["hands-on experience","practical experience"]);
+D(2,"higher education institution","[ˈhaɪər edjʊˈkeɪʃn ɪnstɪˈtjuːʃn]","высшее учебное заведение (вуз)");
+D(2,"humanities","[hjuːˈmænətiz]","гуманитарные науки, предметы");
+D(2,"job market","[ˈdʒɒb ˈmɑːkɪt]","рынок труда");
+D(2,"major","[ˈmeɪdʒə]","ведущее направление подготовки, основной предмет");
+D(2,"part-time study","[pɑːt taɪm ˈstʌdi]","вечерняя форма обучения");
+D(2,"full-time study","[fʊl taɪm ˈstʌdi]","дневная форма обучения");
+D(2,"requirement","[rɪˈkwaɪəmənt]","требование");
+D(2,"sandwich course","[ˈsænwɪdʒ kɔːs]","комбинированное обучение, смешанный курс");
+D(2,"schedule","[ˈʃedjuːl] (BrE) / [ˈskedʒuːl] (AmE)","расписание");
+D(2,"scholarship","[ˈskɒləʃɪp]","стипендия");
+D(2,"secondary education","[ˈsekəndri ˌedʒuˈkeɪʃn]","среднее общее образование");
+D(2,"term","[tɜːm]","семестр");
+D(2,"tuition fees","[tjuˈɪʃn fiːz]","плата за обучение");
+D(2,"tutor","[ˈtjuːtə(r)]","преподаватель-куратор");
+D(2,"tutorials","[tjuːˈtɔːriəlz]","семинары-консультации, практические занятия с тьютором в малой группе");
+D(2,"Unified / Uniform State Exam","[ˈjuːnɪfaɪd / ˈjuːnɪfɔːm steɪt ɪɡˈzæm]","ЕГЭ (Единый государственный экзамен)",["Unified State Exam","Uniform State Exam","USE"]);
+
+// ===== UNIT 2 · Degrees =====
+D(3,"bachelor's degree","[ˈbætʃələz dɪɡriː]","степень бакалавра",["bachelor degree","bachelor"]);
+D(3,"master's degree","[ˈmɑːstəz dɪɡriː]","степень магистра",["master degree","masters degree"]);
+D(3,"doctorate (PhD)","[ˈdɒktərət] / [ˌpiː eɪtʃ ˈdiː]","степень доктора (кандидата) наук",["PhD","doctorate","doctoral degree","doctorate degree"]);
+D(3,"associate degree","[əˈsəʊsiət dɪɡriː]","степень младшего специалиста (ассоциата наук)");
+D(3,"specialist degree","[ˈspeʃəlɪst dɪɡriː]","степень специалиста");
+D(3,"undergraduate degree / course","[ˌʌndəˈɡrædʒuət kɔːs]","бакалавриат",["undergraduate","undergraduate degree","undergraduate course"]);
+D(3,"graduate degree / course","[ˈɡrædʒuət kɔːs]","магистратура",["graduate degree","graduate course"]);
+D(3,"postgraduate degree / course","[ˌpəʊstˈɡrædʒuət kɔːs]","аспирантура",["postgraduate","postgraduate degree","postgraduate course"]);
+
+// ===== UNIT 4 · Verbs =====
+D(4,"to accept an apprenticeship","[tuː əkˈsept ən əˈprentɪʃɪp]","согласиться на стажировку");
+D(4,"to be involved in something","[tuː biː ɪnˈvɒlvd ɪn ˈsʌmθɪŋ]","участвовать в чём-либо, быть вовлечённым во что-либо",["be involved in","involved in"]);
+D(4,"to claim","[tuː kleɪm]","утверждать, заявлять");
+D(4,"to explore","[tuː ɪkˈsplɔː(r)]","исследовать");
+D(4,"to generate attention","[tuː ˈdʒenəreɪt əˈtenʃn]","привлекать внимание");
+D(4,"to honour","[tuː ˈɒnə(r)]","чтить, почитать");
+D(4,"to invent","[tuː ɪnˈvent]","изобретать");
+D(4,"to keep up with (something)","[tuː kiːp ʌp wɪð]","гнаться, поспевать за (чем-либо)",["keep up with","keep up"]);
+D(4,"to lay the foundation(s)","[tuː leɪ ðə faʊnˈdeɪʃən(z)]","заложить основы",["lay foundations","lay the foundations"]);
+D(4,"to outperform","[tuː ˌaʊtpəˈfɔː(r)m]","превосходить (по техническим характеристикам), опережать");
+D(4,"to pave the way (for/to)","[tuː ˈpeɪv ðə weɪ]","проложить путь (для/к)",["pave the way","pave the way for","pave the way to"]);
+D(4,"to predict","[tuː prɪˈdɪkt]","прогнозировать, предсказывать");
+D(4,"to purchase the rights","[tuː ˈpɜː(r)tʃəs ðə ˈraɪts]","приобрести права");
+D(4,"to recognize","[tuː ˈrekəɡnaɪz]","выражать признание");
+D(4,"to share the recipe","[tuː ʃeə(r) ðə ˈresəpi]","поделиться рецептом");
+D(4,"to smuggle","[tuː ˈsmʌɡl]","заниматься контрабандой");
+D(4,"to tackle","[tuː ˈtækəl]","взяться за дело, решить");
+D(4,"to wear down","[tuː weə(r) daʊn]","изнашиваться");
+
+// ===== UNIT 4 · Adjectives =====
+D(5,"accessible","[əkˈsesəbl]","доступный");
+D(5,"essential","[ɪˈsenʃl]","существенный, необходимый");
+D(5,"groundbreaking","[ˈɡraʊndbreɪkɪŋ]","совершающий прорыв, новаторский");
+
+// ===== UNIT 4 · Nouns =====
+D(6,"achievement","[əˈtʃiːvmənt]","достижение");
+D(6,"application","[ˌæplɪˈkeɪʃn]","приложение, применение");
+D(6,"artificial intelligence","[ˌɑːtɪfɪʃl ɪnˈtelɪdʒəns]","искусственный интеллект",["AI"]);
+D(6,"assembly line","[əˈsembli laɪn]","конвейер");
+D(6,"attempt","[əˈtempt]","попытка");
+D(6,"award","[əˈwɔːd]","награда, премия");
+D(6,"breakthrough","[ˈbreɪkθruː]","прорыв");
+D(6,"contribution","[ˌkɒntrɪˈbjuːʃn]","вклад");
+D(6,"convenience","[kənˈviːniəns]","удобство; устройство");
+D(6,"cornerstone","[ˈkɔːnəstəʊn]","краеугольный камень, фундамент, основа");
+D(6,"discovery","[dɪˈskʌvəri]","открытие");
+D(6,"efficiency","[ɪˈfɪʃnsi]","эффективность");
+D(6,"elaborate marketing campaign","[ɪˈlæbərət ˈmɑːkɪtɪŋ kæmˈpeɪn]","продуманная маркетинговая кампания");
+D(6,"engine","[ˈendʒɪn]","двигатель");
+D(6,"enterprise","[ˈentəpraɪz]","предприятие");
+D(6,"founder","[ˈfaʊndə(r)]","основатель");
+D(6,"high-tech security features","[ˌhaɪ ˈtek sɪˈkjʊərəti ˈfiːtʃə(r)s]","высокотехнологичные функции безопасности");
+D(6,"impact","[ˈɪmpækt]","влияние");
+D(6,"invention","[ɪnˈvenʃən]","изобретение");
+D(6,"legacy","[ˈleɡəsi]","наследие");
+D(6,"light bulb","[ˈlaɪt bʌlb]","электрическая лампочка");
+D(6,"manufacturing might","[ˌmænjuˈfæktʃərɪŋ maɪt]","производственная мощь");
+D(6,"vault","[vɔːlt]","хранилище");
+D(6,"vehicle","[ˈviːəkl]","транспортное средство");
+
+// ---------- answer checking ----------
+function clean(s){
+  return s.toLowerCase().replace(/[’'`]/g,"")
+    .replace(/\benroll/g,"enrol").replace(/\bhonou?r/g,"honour").replace(/recognise/g,"recognize")
+    .replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim().replace(/^(to|a|an|the) /,"");
+}
+function variants(x){
+  const out=new Set();
+  [x.en].concat(x.a).forEach(b=>{
+    out.add(clean(b.replace(/\([^)]*\)/g," ")));
+    out.add(clean(b.replace(/\(s\)/g,"s").replace(/[()]/g," ")));
+  });
+  return Array.from(out).filter(v=>v.length>1);
+}
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
+function isRight(x,inp){
+  const a=clean(inp);if(!a)return false;
+  return variants(x).some(v=>a===v||(v.length>5&&lev(a,v)<=(v.length>14?2:1)));
+}
+// ---------- end of data and checking ----------
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- storage ----------
+const KEY="vocab-u2u4-v1";
+let box={};
+try{box=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){box={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(box))}catch(e){}}
+function getB(id){return box[id]===undefined?-1:box[id]} // -1 не видели, 0 трудное, 1-2 в процессе, 3+ выучено
+function mark(id,ok){const b=getB(id);box[id]=ok?Math.min(5,Math.max(0,b)+1):0;save();renderProgress()}
+
+// ---------- state ----------
+let active=new Set(GROUPS[0][1]);
+let mode="cards";
+let dir="en"; // карточки: en = английское слово спереди, ru = русский перевод спереди
+const pool=()=>T.filter(x=>active.has(x.s));
+function pickSmart(exclude){
+  let p=pool().filter(x=>x.id!==exclude);if(!p.length)p=pool();
+  const w=p.map(x=>{const b=getB(x.id);return b<0?4:b===0?6:b===1?4:b===2?3:b===3?1.2:0.6});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<p.length;i++){r-=w[i];if(r<=0)return p[i]}
+  return p[0];
+}
+function say(t){
+  try{const u=new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g,"").replace(/\//g,", "));u.lang="en-GB";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+function bindSpk(root){root.querySelectorAll(".spk").forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.say)})}
+const spk=x=>'<button class="spk" data-say="'+esc(x.en)+'" aria-label="Прослушать">🔊 слушать</button>';
+const enBlock=x=>'<div class="term">'+esc(x.en)+'</div>'+(x.tr?'<div class="tr">'+esc(x.tr)+'</div>':'')+spk(x);
+
+// ---------- shell ----------
+const MODES=[
+ ["cards","Карточки","слово ⇄ перевод"],
+ ["choose","Выбери перевод","английское слово → русский"],
+ ["chooseEn","Выбери слово","русский → английское слово"],
+ ["type","Напиши слово","русский → пишешь по-английски"],
+ ["pairs","Пары","соедини слово и перевод"],
+ ["exam","Мини-тест","10 слов, пишешь по-английски"],
+ ["list","Весь список","смотреть и повторять"]
+];
+function sameSet(a,arr){return a.size===arr.length&&arr.every(i=>a.has(i))}
+function isPreset(){return GROUPS.some(g=>sameSet(active,g[1]))}
+function renderChips(){
+  const c=document.getElementById("chips");
+  c.innerHTML=GROUPS.map((g,gi)=>'<button class="chip group '+(sameSet(active,g[1])?"on":"")+'" data-g="'+gi+'">'+esc(g[0])+'</button>').join("")+
+    SECTIONS.map((s,i)=>'<button class="chip '+(active.has(i)&&!isPreset()?"on":"")+'" data-s="'+i+'">'+esc(s)+'</button>').join("");
+  c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    if(b.dataset.g!==undefined){active=new Set(GROUPS[+b.dataset.g][1])}
+    else{const i=+b.dataset.s;
+      if(isPreset()){active=new Set([i])}
+      else if(active.has(i)){active.delete(i);if(!active.size)active=new Set(GROUPS[0][1])}
+      else active.add(i)}
+    renderChips();renderProgress();start();
+  });
+}
+function renderModes(){
+  const m=document.getElementById("modes");
+  m.innerHTML=MODES.map(a=>'<button class="mode '+(mode===a[0]?"on":"")+'" data-m="'+a[0]+'"><b>'+a[1]+'</b><small>'+a[2]+'</small></button>').join("");
+  m.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderModes();start()});
+}
+function renderProgress(){
+  const p=pool();let L=0,M=0,H=0;
+  p.forEach(x=>{const b=getB(x.id);if(b>=3)L++;else if(b>=1)M++;else if(b===0)H++});
+  document.getElementById("pText").textContent="Выучено "+L+" из "+p.length;
+  const pc=n=>(n/p.length*100)+"%";
+  document.getElementById("pBar").innerHTML=
+   '<span style="width:'+pc(L)+';background:var(--ok)"></span><span style="width:'+pc(M)+';background:var(--khaki)"></span><span style="width:'+pc(H)+';background:var(--rose)"></span>';
+}
+let resetArmed=false;
+document.getElementById("resetBtn").onclick=()=>{
+  const b=document.getElementById("resetBtn");
+  if(resetArmed){resetArmed=false;b.textContent="сбросить прогресс";box={};save();renderProgress();start();return}
+  resetArmed=true;b.textContent="нажми ещё раз, чтобы сбросить";
+  setTimeout(()=>{resetArmed=false;b.textContent="сбросить прогресс"},3000);
+};
+const P=()=>document.getElementById("panel");
+let last=-1,streak=0,answered=0;
+function metaLine(x){return '<div class="meta"><span>'+esc(SECTIONS[x.s])+'</span><span>серия: '+streak+' ✓ · ответов: '+answered+'</span></div>'}
+function result(ok,x){answered++;streak=ok?streak+1:0;mark(x.id,ok)}
+function start(){({cards:cards,choose:choose,chooseEn:chooseEn,type:typeMode,pairs:pairs,exam:exam,list:list})[mode]()}
+
+// ---------- карточки ----------
+function cards(){
+  const x=pickSmart(last);last=x.id;
+  const frontHTML=dir==="en"
+    ? enBlock(x)+'<div class="hint">Вспомни перевод, потом нажми на карточку</div>'
+    : '<div class="term ruq">'+esc(x.ru)+'</div><div class="hint">Вспомни английское слово, потом нажми на карточку</div>';
+  const backHTML=dir==="en"
+    ? '<div class="ru">'+esc(x.ru)+'</div>'
+    : enBlock(x);
+  P().innerHTML=metaLine(x)+
+  '<div class="seg"><button data-d="en" class="'+(dir==="en"?"on":"")+'">English → русский</button><button data-d="ru" class="'+(dir==="ru"?"on":"")+'">русский → English</button></div>'+
+  '<div class="flip" id="fl"><div class="flip-in"><div class="face front">'+frontHTML+'</div><div class="face back">'+backHTML+'</div></div></div>'+
+  '<div class="btns" id="cb"><button class="btn b-main" id="turn">Показать ответ</button></div>';
+  bindSpk(P());
+  P().querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{dir=b.dataset.d;cards()});
+  const fl=document.getElementById("fl");
+  const show=()=>{fl.classList.add("turned");document.getElementById("cb").innerHTML=
+    '<button class="btn b-bad" id="no">Ещё учу</button><button class="btn b-ok" id="yes">Знаю</button>';
+    document.getElementById("no").onclick=()=>{result(false,x);cards()};
+    document.getElementById("yes").onclick=()=>{result(true,x);cards()}};
+  fl.onclick=()=>{if(!fl.classList.contains("turned"))show();else fl.classList.remove("turned")};
+  document.getElementById("turn").onclick=show;
+}
+
+// ---------- выбор из четырёх ----------
+function mcq(x,promptHTML,field){
+  const same=shuffle(pool().filter(y=>y.id!==x.id&&y.s===x.s));
+  const poolOther=shuffle(pool().filter(y=>y.s!==x.s));
+  const allOther=shuffle(T.filter(y=>y.id!==x.id));
+  const used=new Set([x.id]),ds=[];
+  same.concat(poolOther,allOther).forEach(y=>{if(ds.length>=3||used.has(y.id)||y[field]===x[field])return;used.add(y.id);ds.push(y)});
+  const opts=shuffle([x].concat(ds));
+  P().innerHTML=metaLine(x)+'<div class="qbox">'+promptHTML+'</div><div class="opts">'+
+   opts.map(o=>'<button class="opt" data-id="'+o.id+'">'+esc(o[field])+'</button>').join("")+'</div><div id="fb"></div>';
+  bindSpk(P());
+  P().querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const ok=+b.dataset.id===x.id;
+    P().querySelectorAll(".opt").forEach(o=>{o.disabled=true;if(+o.dataset.id===x.id)o.classList.add("ok")});
+    if(!ok)b.classList.add("bad");
+    result(ok,x);
+    document.getElementById("fb").innerHTML='<div class="fb '+(ok?"ok":"bad")+'"><b>'+(ok?"Верно!":"Не совсем.")+'</b> <b>'+esc(x.en)+'</b> '+esc(x.tr)+' — '+esc(x.ru)+' '+spk(x)+'</div>'+
+     '<div class="row"><button class="btn b-main" id="nx">Дальше →</button></div>';
+    bindSpk(document.getElementById("fb"));
+    const nx=document.getElementById("nx");nx.onclick=start;nx.focus();
+  });
+}
+function choose(){const x=pickSmart(last);last=x.id;mcq(x,enBlock(x),"ru")}
+function chooseEn(){const x=pickSmart(last);last=x.id;mcq(x,'<div class="ru">'+esc(x.ru)+'</div>',"en")}
+
+// ---------- напиши слово ----------
+function typeMode(){
+  const x=pickSmart(last);last=x.id;
+  P().innerHTML=metaLine(x)+'<div class="qbox"><div class="ru">'+esc(x.ru)+'</div></div>'+
+   '<input type="text" id="inp" placeholder="слово по-английски" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+   '<div class="row"><button class="btn b-main" id="chk">Проверить</button><button class="btn b-soft" id="skip">Не знаю</button></div><div id="fb"></div>';
+  const inp=document.getElementById("inp");inp.focus();
+  let done=false;
+  const check=giveUp=>{
+    if(done)return;
+    if(!giveUp&&!inp.value.trim())return;
+    done=true;
+    const ok=!giveUp&&isRight(x,inp.value);
+    result(ok,x);
+    document.getElementById("fb").innerHTML='<div class="fb '+(ok?"ok":"bad")+'"><b>'+(ok?"Верно!":"Правильно:")+'</b> <b>'+esc(x.en)+'</b> '+esc(x.tr)+' '+spk(x)+'</div><div class="row"><button class="btn b-main" id="nx">Дальше →</button></div>';
+    bindSpk(document.getElementById("fb"));
+    document.getElementById("chk").disabled=true;document.getElementById("skip").disabled=true;inp.disabled=true;
+    const nx=document.getElementById("nx");nx.onclick=start;nx.focus();
+  };
+  document.getElementById("chk").onclick=()=>check(false);
+  document.getElementById("skip").onclick=()=>check(true);
+  inp.onkeydown=e=>{if(e.key==="Enter")check(false)};
+}
+
+// ---------- пары ----------
+function pairs(){
+  let set=shuffle(pool()).slice(0,6);
+  if(set.length<6){const ids=new Set(set.map(x=>x.id));set=set.concat(shuffle(T.filter(x=>!ids.has(x.id))).slice(0,6-set.length))}
+  const L=shuffle(set),R=shuffle(set);
+  let selL=null,selR=null,flash=null;const done=new Set(),missed=new Set();
+  P().innerHTML='<p class="small" style="margin-top:0">Нажми на английское слово слева и на его перевод справа.</p><div class="pairs"><div id="pl"></div><div id="pr"></div></div><div id="pf"></div>';
+  const pl=document.getElementById("pl"),pr=document.getElementById("pr");
+  function btn(x,side,field){
+    let c="pbtn";
+    if(done.has(x.id))c+=" ok";
+    else if(flash&&flash[side]===x.id)c+=" bad";
+    else if((side==="l"?selL:selR)===x.id)c+=" sel";
+    return '<button class="'+c+'" data-id="'+x.id+'"'+(done.has(x.id)?" disabled":"")+'>'+esc(x[field])+'</button>';
+  }
+  function draw(){
+    pl.innerHTML=L.map(x=>btn(x,"l","en")).join("");
+    pr.innerHTML=R.map(x=>btn(x,"r","ru")).join("");
+    pl.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=+b.dataset.id;selL=selL===id?null:id;tryMatch()});
+    pr.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=+b.dataset.id;selR=selR===id?null:id;tryMatch()});
+  }
+  function tryMatch(){
+    if(selL===null||selR===null){draw();return}
+    if(selL===selR){
+      const x=T[selL];done.add(selL);result(!missed.has(selL),x);selL=selR=null;draw();
+      if(done.size===set.length)finish();
+    }else{
+      missed.add(selL);missed.add(selR);flash={l:selL,r:selR};selL=selR=null;draw();
+      setTimeout(()=>{flash=null;draw()},550);
+    }
+  }
+  function finish(){
+    const errs=set.filter(x=>missed.has(x.id)).length;
+    document.getElementById("pf").innerHTML='<div class="done"><div class="score">'+(errs?"Слов с ошибками: "+errs+" из "+set.length:"Без ошибок!")+'</div><div class="row" style="justify-content:center"><button class="btn b-main" id="again" style="max-width:260px">Ещё раунд</button></div></div>';
+    document.getElementById("again").onclick=pairs;
+  }
+  draw();
+}
+
+// ---------- мини-тест ----------
+function exam(){
+  const set=shuffle(pool()).slice(0,10);
+  P().innerHTML='<h2 style="margin:0 0 4px;font-size:1.2rem">Мини-тест</h2><p class="small" style="margin-top:0">Напиши английское слово или выражение для каждого перевода.</p>'+
+   set.map((x,i)=>'<div class="exam-item"><span class="ru">'+(i+1)+'. '+esc(x.ru)+'</span><input type="text" id="a'+i+'" placeholder="по-английски" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="r'+i+'"></div></div>').join("")+
+   '<div class="row"><button class="btn b-main" id="fin">Проверить</button></div><div id="tot"></div>';
+  document.getElementById("fin").onclick=()=>{
+    let total=0;
+    set.forEach((x,i)=>{
+      const inp=document.getElementById("a"+i);
+      const ok=isRight(x,inp.value);if(ok)total++;
+      mark(x.id,ok);inp.disabled=true;
+      document.getElementById("r"+i).innerHTML='<div class="fb '+(ok?"ok":"bad")+'"><b>'+(ok?"Верно":"Правильно:")+'</b> <b>'+esc(x.en)+'</b> '+esc(x.tr)+'</div>';
+    });
+    answered+=set.length;
+    document.getElementById("fin").disabled=true;
+    document.getElementById("tot").innerHTML='<div class="done"><div class="score">Результат: '+total+' / '+set.length+'</div><button class="btn b-main" id="again" style="max-width:260px;margin-top:10px">Ещё вариант</button></div>';
+    document.getElementById("again").onclick=exam;
+  };
+}
+
+// ---------- весь список ----------
+function list(){
+  P().innerHTML=SECTIONS.map((s,si)=>active.has(si)?'<div class="list-sec"><h3>'+esc(s)+'</h3>'+
+    T.filter(x=>x.s===si).map(x=>{const b=getB(x.id);const lab=b>=3?"✓ выучено":b>=1?"в процессе":b===0?"трудное":"";
+     return '<div class="li"><span class="box-badge">'+lab+'</span><b>'+esc(x.en)+'</b> <span class="tr">'+esc(x.tr)+'</span><br>'+esc(x.ru)+'</div>'}).join("")+'</div>':"").join("");
+}
+
+renderChips();renderModes();renderProgress();start();
+</script>
+</body>
+</html>
